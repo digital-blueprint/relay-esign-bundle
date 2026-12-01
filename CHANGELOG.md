@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.8.13
+
+* Set `hide_from_listing: true` to hide an advanced or qualified profile from
+  `/esign/profiles`. Signing and previews still work by profile name.
+* Drop the trailing comma in advanced signatures and previews when the signer
+  has no title.
+
 ## v0.8.12
 * The `page` position parameter now also accepts `new`, which places the
   signature block on a newly appended page at the end of the document.
