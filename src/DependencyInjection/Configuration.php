@@ -6,6 +6,7 @@ namespace Dbp\Relay\EsignBundle\DependencyInjection;
 
 use Dbp\Relay\CoreBundle\Authorization\AuthorizationConfigDefinition;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
+use Symfony\Component\Config\Definition\Builder\BooleanNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -107,6 +108,13 @@ class Configuration implements ConfigurationInterface
         return $builder;
     }
 
+    private function getHideFromListingNode(): BooleanNodeDefinition
+    {
+        return (new BooleanNodeDefinition('hide_from_listing'))
+            ->info('Whether to omit the profile from the profiles API without changing signing or preview permissions')
+            ->defaultFalse();
+    }
+
     private function getAuthNode(): NodeDefinition
     {
         return AuthorizationConfigDefinition::create()
@@ -167,6 +175,7 @@ class Configuration implements ConfigurationInterface
                                         ->example('true')
                                         ->defaultFalse()
                                     ->end()
+                                    ->append($this->getHideFromListingNode())
                                     ->append($this->getUserTextNode())
                                 ->end()
                             ->end()
@@ -233,6 +242,7 @@ class Configuration implements ConfigurationInterface
                                         ->example('true')
                                         ->defaultFalse()
                                     ->end()
+                                    ->append($this->getHideFromListingNode())
                                     ->append($this->getSystemTextNode())
                                     ->append($this->getUserTextNode())
                                 ->end()

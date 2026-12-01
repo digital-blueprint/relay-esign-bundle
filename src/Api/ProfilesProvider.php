@@ -60,7 +60,7 @@ readonly class ProfilesProvider implements ProviderInterface
     {
         $availableProfiles = [];
         foreach ($profiles as $profile) {
-            if (!$this->authorizationService->getCanSignWithProfile($profile->getName())) {
+            if ($profile->getHideFromListing() || !$this->authorizationService->getCanSignWithProfile($profile->getName())) {
                 continue;
             }
             $newProfile = new Profiles();

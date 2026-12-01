@@ -44,6 +44,11 @@ abstract class Profile
         return $this->config['language'];
     }
 
+    public function getHideFromListing(): bool
+    {
+        return $this->config['hide_from_listing'] ?? false;
+    }
+
     public function getInvisible(): bool
     {
         if (array_key_exists('invisible', $this->config)) {

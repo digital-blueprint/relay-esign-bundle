@@ -10,7 +10,9 @@ use Dbp\Relay\EsignBundle\Api\Profiles;
 use Dbp\Relay\EsignBundle\Api\ProfilesProvider;
 use Dbp\Relay\EsignBundle\Authorization\AuthorizationService;
 use Dbp\Relay\EsignBundle\Configuration\BundleConfig;
+use Dbp\Relay\EsignBundle\DependencyInjection\Configuration;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -32,6 +34,14 @@ class ProfilesProviderTest extends TestCase
                         'language' => 'de',
                         'invisible' => false,
                     ],
+                    [
+                        'name' => 'hidden-qualified-profile',
+                        'profile_id' => 'ID',
+                        'allow_annotations' => true,
+                        'allow_manual_positioning' => true,
+                        'language' => 'de',
+                        'hide_from_listing' => true,
+                    ],
                 ],
             ],
             'advanced_signature' => [
@@ -46,6 +56,15 @@ class ProfilesProviderTest extends TestCase
                         'language' => 'en',
                         'invisible' => true,
                     ],
+                    [
+                        'name' => 'hidden-advanced-profile',
+                        'profile_id' => 'ID',
+                        'key_id' => 'KEY',
+                        'allow_annotations' => false,
+                        'allow_manual_positioning' => false,
+                        'language' => 'en',
+                        'hide_from_listing' => true,
+                    ],
                 ],
             ],
             'authorization' => [
@@ -58,7 +77,7 @@ class ProfilesProviderTest extends TestCase
                 ],
             ],
         ];
-        $this->config = new BundleConfig($config);
+        $this->config = new BundleConfig((new Processor())->processConfiguration(new Configuration(), [$config]));
     }
 
     private function createProvider(bool $canSign = true): ProfilesProvider
@@ -74,7 +93,7 @@ class ProfilesProviderTest extends TestCase
         return new ProfilesProvider($auth, $this->config, $translator);
     }
 
-    public function testProvideQualifiedProfiles(): void
+    public function testProvideOnlyListedQualifiedProfiles(): void
     {
         $provider = $this->createProvider();
 
@@ -92,7 +111,7 @@ class ProfilesProviderTest extends TestCase
         $this->assertSame('profile_display_names.qualified-profile-en', $profile->getDisplayNameEn());
     }
 
-    public function testProvideAdvancedProfiles(): void
+    public function testProvideOnlyListedAdvancedProfiles(): void
     {
         $provider = $this->createProvider();
 

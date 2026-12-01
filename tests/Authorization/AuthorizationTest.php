@@ -23,6 +23,7 @@ class AuthorizationTest extends TestCase
                     [
                         'name' => 'some-profile',
                         'profile_id' => 'ID',
+                        'hide_from_listing' => true,
                     ],
                     [
                         'name' => 'legacy',
@@ -84,7 +85,7 @@ class AuthorizationTest extends TestCase
         $this->auth->checkCanVerify();
     }
 
-    public function testCheckCanSignWithProfile()
+    public function testCheckCanSignWithHiddenProfile()
     {
         TestAuthorizationService::setUp($this->auth, currentUserAttributes: [
             'HAS_ROLE_SIGNER' => true,

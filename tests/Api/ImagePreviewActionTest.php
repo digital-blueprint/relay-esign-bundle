@@ -26,6 +26,7 @@ class ImagePreviewActionTest extends TestCase
                     [
                         'name' => 'some-profile',
                         'profile_id' => 'ID',
+                        'hide_from_listing' => true,
                     ],
                 ],
             ],
@@ -46,7 +47,7 @@ class ImagePreviewActionTest extends TestCase
         $this->config = new BundleConfig($config);
     }
 
-    public function testPreviewImage(): void
+    public function testPreviewImageWithHiddenProfile(): void
     {
         $pngBytes = "\x89PNG\r\n\x1a\n";
 

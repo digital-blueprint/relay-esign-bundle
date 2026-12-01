@@ -51,6 +51,7 @@ class ApiTest extends TestCase
                         'profile_id' => 'ID',
                         'key_id' => 'key',
                         'include_username' => true,
+                        'hide_from_listing' => true,
                         'title_inline' => true,
                         'language' => 'de',
                     ],
@@ -79,7 +80,7 @@ class ApiTest extends TestCase
         $this->tempFiles = [];
     }
 
-    public function testAdvancedlySignedDocumentsSingleFile(): void
+    public function testAdvancedlySignedDocumentsSingleFileWithHiddenProfile(): void
     {
         $request = new Request();
         $request->query->set('profile', 'official');
