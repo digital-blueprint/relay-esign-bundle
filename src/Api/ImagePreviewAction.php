@@ -7,7 +7,6 @@ namespace Dbp\Relay\EsignBundle\Api;
 use Dbp\Relay\BasePersonBundle\API\PersonProviderInterface;
 use Dbp\Relay\CoreBundle\Exception\ApiError;
 use Dbp\Relay\CoreBundle\Rest\CustomControllerTrait;
-use Dbp\Relay\CoreBundle\Rest\Options;
 use Dbp\Relay\EsignBundle\Authorization\AuthorizationService;
 use Dbp\Relay\EsignBundle\Configuration\BundleConfig;
 use Dbp\Relay\EsignBundle\PdfAsApi\PdfAsApi;
@@ -67,23 +66,8 @@ final class ImagePreviewAction
             }
         }
 
-        $fullname = null;
-        if ($this->personProvider !== null && $this->personProvider->getCurrentPerson() !== null && $this->config->getProfile($profileName) !== null && $this->config->getProfile($profileName)->getIncludeUsername()) {
-            $options = [];
-            $opt = Options::requestLocalDataAttributes($options, ['title']);
-            $person = $this->personProvider->getCurrentPerson($opt);
-            $fullname = $person->getGivenName().' '.$person->getFamilyName();
-            $title = $person->getLocalDataValue('title');
-            if (is_string($title) && trim($title) !== '') {
-                if ($this->config->getProfile($profileName)->getTitleInline()) {
-                    $fullname = $fullname.', '.$title;
-                } else {
-                    $fullname = $fullname.",\n".$title;
-                }
-            }
-        }
-
-        $image = $this->pdfasApi->createPreviewImage($profileName, $res, $annotations, $fullname);
+        $signerName = Utils::getSignerName($this->personProvider, $profile);
+        $image = $this->pdfasApi->createPreviewImage($profileName, $res, $annotations, $signerName);
 
         return new Response($image, Response::HTTP_OK, [
             'Content-Type' => 'image/png',

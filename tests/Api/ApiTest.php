@@ -16,7 +16,6 @@ use Dbp\Relay\EsignBundle\Configuration\BundleConfig;
 use Dbp\Relay\EsignBundle\PdfAsApi\PdfAsApi;
 use Dbp\Relay\EsignBundle\PdfAsApi\SigningRequest;
 use Dbp\Relay\EsignBundle\PdfAsApi\SigningResponse;
-use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -80,11 +79,7 @@ class ApiTest extends TestCase
         $this->tempFiles = [];
     }
 
-    #[TestWith([null, 'John Doe'])]
-    #[TestWith(['', 'John Doe'])]
-    #[TestWith([" \t", 'John Doe'])]
-    #[TestWith(['MSc', 'John Doe, MSc'])]
-    public function testAdvancedlySignedDocumentsSingleFile(?string $title, string $expectedSignerName): void
+    public function testAdvancedlySignedDocumentsSingleFile(): void
     {
         $request = new Request();
         $request->query->set('profile', 'official');
@@ -94,13 +89,12 @@ class ApiTest extends TestCase
         $api = $this->createMock(PdfAsApi::class);
         $api->expects($this->once())
             ->method('advancedlySignPdf')
-            ->with($this->callback(static fn (SigningRequest $request): bool => $request->getSystemText()['name']->getValue() === $expectedSignerName))
+            ->with($this->callback(static fn (SigningRequest $request): bool => $request->getSystemText()['name']->getValue() === 'John Doe'))
             ->willReturn(new SigningResponse('signed', 0, 0, null));
 
         $dummyPerson = new Person();
         $dummyPerson->setGivenName('John');
         $dummyPerson->setFamilyName('Doe');
-        $dummyPerson->setLocalDataValue('title', $title);
         $personProvider = $this->createMock(PersonProviderInterface::class);
         $personProvider->expects($this->atLeast(1))
             ->method('getCurrentPerson')

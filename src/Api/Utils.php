@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Dbp\Relay\EsignBundle\Api;
 
+use Dbp\Relay\BasePersonBundle\API\PersonProviderInterface;
 use Dbp\Relay\CoreBundle\Exception\ApiError;
+use Dbp\Relay\CoreBundle\Rest\Options;
+use Dbp\Relay\EsignBundle\Configuration\Profile;
 use Dbp\Relay\EsignBundle\PdfAsApi\SignatureBlockPosition;
 use Dbp\Relay\EsignBundle\PdfAsApi\UserDefinedText;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -15,6 +18,29 @@ use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 
 class Utils
 {
+    public static function getSignerName(?PersonProviderInterface $personProvider, Profile $profile): ?string
+    {
+        if ($personProvider === null || !$profile->getIncludeUsername()) {
+            return null;
+        }
+
+        $options = [];
+        Options::requestLocalDataAttributes($options, ['title']);
+        $person = $personProvider->getCurrentPerson($options);
+        if ($person === null) {
+            return null;
+        }
+
+        $fullName = $person->getGivenName().' '.$person->getFamilyName();
+        $title = $person->getLocalDataValue('title');
+        if (is_string($title) && trim($title) !== '') {
+            $separator = $profile->getTitleInline() ? ', ' : ",\n";
+            $fullName .= $separator.$title;
+        }
+
+        return $fullName;
+    }
+
     /**
      * Convert binary data to a data url.
      */

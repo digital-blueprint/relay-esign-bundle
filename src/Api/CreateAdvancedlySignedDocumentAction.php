@@ -6,7 +6,6 @@ namespace Dbp\Relay\EsignBundle\Api;
 
 use Dbp\Relay\BasePersonBundle\API\PersonProviderInterface;
 use Dbp\Relay\CoreBundle\Exception\ApiError;
-use Dbp\Relay\CoreBundle\Rest\Options;
 use Dbp\Relay\EsignBundle\Authorization\AuthorizationService;
 use Dbp\Relay\EsignBundle\Configuration\BundleConfig;
 use Dbp\Relay\EsignBundle\PdfAsApi\PdfAsApi;
@@ -23,6 +22,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[AsController]
@@ -54,22 +54,12 @@ final class CreateAdvancedlySignedDocumentAction
 
         $this->authorizationService->checkCanSignWithProfile($profileName);
 
-        $fullname = null;
-        if ($this->personProvider !== null && $this->personProvider->getCurrentPerson() !== null && $this->config->getProfile($profileName) !== null && $this->config->getProfile($profileName)->getIncludeUsername()) {
-            $options = [];
-            $opt = Options::requestLocalDataAttributes($options, ['title']);
-            $person = $this->personProvider->getCurrentPerson($opt);
-
-            $fullname = $person->getGivenName().' '.$person->getFamilyName();
-            $title = $person->getLocalDataValue('title');
-            if (is_string($title) && trim($title) !== '') {
-                if ($this->config->getProfile($profileName)->getTitleInline()) {
-                    $fullname = $fullname.', '.$title;
-                } else {
-                    $fullname = $fullname.",\n".$title;
-                }
-            }
+        $profile = $this->config->getProfile($profileName);
+        if ($profile === null) {
+            throw new AccessDeniedException();
         }
+
+        $signerName = Utils::getSignerName($this->personProvider, $profile);
 
         /** @var ?UploadedFile $uploadedFile */
         $uploadedFile = $request->files->get('file');
@@ -124,9 +114,9 @@ final class CreateAdvancedlySignedDocumentAction
 
         $systemText = [];
 
-        if ($fullname !== null) {
-            $desc = $this->translator->trans('table_contents.signer', domain: 'dbp_relay_esign_bundle', locale: $this->config->getProfile($profileName)->getLanguage());
-            $systemText['name'] = new SystemDefinedText($desc, $fullname);
+        if ($signerName !== null) {
+            $desc = $this->translator->trans('table_contents.signer', domain: 'dbp_relay_esign_bundle', locale: $profile->getLanguage());
+            $systemText['name'] = new SystemDefinedText($desc, $signerName);
         }
 
         $invisible = $request->request->getBoolean('invisible');
