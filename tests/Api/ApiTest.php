@@ -14,7 +14,9 @@ use Dbp\Relay\EsignBundle\Api\QualifiedSigningRequest;
 use Dbp\Relay\EsignBundle\Authorization\AuthorizationService;
 use Dbp\Relay\EsignBundle\Configuration\BundleConfig;
 use Dbp\Relay\EsignBundle\PdfAsApi\PdfAsApi;
+use Dbp\Relay\EsignBundle\PdfAsApi\SigningRequest;
 use Dbp\Relay\EsignBundle\PdfAsApi\SigningResponse;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -50,6 +52,7 @@ class ApiTest extends TestCase
                         'profile_id' => 'ID',
                         'key_id' => 'key',
                         'include_username' => true,
+                        'title_inline' => true,
                         'language' => 'de',
                     ],
                 ],
@@ -77,7 +80,11 @@ class ApiTest extends TestCase
         $this->tempFiles = [];
     }
 
-    public function testAdvancedlySignedDocumentsSingleFile(): void
+    #[TestWith([null, 'John Doe'])]
+    #[TestWith(['', 'John Doe'])]
+    #[TestWith([" \t", 'John Doe'])]
+    #[TestWith(['MSc', 'John Doe, MSc'])]
+    public function testAdvancedlySignedDocumentsSingleFile(?string $title, string $expectedSignerName): void
     {
         $request = new Request();
         $request->query->set('profile', 'official');
@@ -87,11 +94,13 @@ class ApiTest extends TestCase
         $api = $this->createMock(PdfAsApi::class);
         $api->expects($this->once())
             ->method('advancedlySignPdf')
+            ->with($this->callback(static fn (SigningRequest $request): bool => $request->getSystemText()['name']->getValue() === $expectedSignerName))
             ->willReturn(new SigningResponse('signed', 0, 0, null));
 
         $dummyPerson = new Person();
         $dummyPerson->setGivenName('John');
         $dummyPerson->setFamilyName('Doe');
+        $dummyPerson->setLocalDataValue('title', $title);
         $personProvider = $this->createMock(PersonProviderInterface::class);
         $personProvider->expects($this->atLeast(1))
             ->method('getCurrentPerson')

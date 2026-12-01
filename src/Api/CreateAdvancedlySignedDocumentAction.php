@@ -61,8 +61,8 @@ final class CreateAdvancedlySignedDocumentAction
             $person = $this->personProvider->getCurrentPerson($opt);
 
             $fullname = $person->getGivenName().' '.$person->getFamilyName();
-            if ($person->hasLocalDataValue('title')) {
-                $title = $person->getLocalDataValue('title');
+            $title = $person->getLocalDataValue('title');
+            if (is_string($title) && trim($title) !== '') {
                 if ($this->config->getProfile($profileName)->getTitleInline()) {
                     $fullname = $fullname.', '.$title;
                 } else {
