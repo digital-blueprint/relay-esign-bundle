@@ -35,6 +35,14 @@ abstract class Profile
         return $this->config['allow_annotations'];
     }
 
+    public function getMaximumAnnotationLength(): int
+    {
+        if (array_key_exists('max_annotation_length', $this->config)) {
+            return $this->config['max_annotation_length'];
+        }
+        return -1; // any negative value indicates that the value is not set
+    }
+
     abstract public function getIncludeUsername(): bool;
 
     abstract public function getTitleInline(): bool;

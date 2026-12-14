@@ -66,6 +66,7 @@ readonly class ProfilesProvider implements ProviderInterface
             $newProfile = new Profiles();
             $newProfile->setIdentifier($profile->getName());
             $newProfile->setAllowAnnotations($profile->getAllowAnnotations());
+            $newProfile->setMaxAnnotationLength($profile->getMaximumAnnotationLength());
             $newProfile->setAllowManualPositioning($profile->getAllowManualPositioning());
             $newProfile->setDisplayNameDe($this->translator->trans('profile_display_names.'.$profile->getName(), domain: 'dbp_relay_esign_bundle', locale: 'de'));
             $newProfile->setDisplayNameEn($this->translator->trans('profile_display_names.'.$profile->getName(), domain: 'dbp_relay_esign_bundle', locale: 'en'));

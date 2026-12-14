@@ -64,6 +64,12 @@ class Profiles
     private $allowManualPositioning;
 
     /**
+     * @var int
+     */
+    #[Groups(['EsignProfiles:output'])]
+    private $maxAnnotationLength;
+
+    /**
      * @var string
      */
     #[Groups(['EsignProfiles:output'])]
@@ -107,6 +113,16 @@ class Profiles
     public function setAllowAnnotations(bool $allowAnnotations)
     {
         $this->allowAnnotations = $allowAnnotations;
+    }
+
+    public function setMaxAnnotationLength(int $maxAnnotationLength)
+    {
+        $this->maxAnnotationLength = $maxAnnotationLength;
+    }
+
+    public function getMaxAnnotationLength(): ?int
+    {
+        return $this->maxAnnotationLength;
     }
 
     public function getAllowManualPositioning(): ?bool
