@@ -115,7 +115,7 @@ final class CreateAdvancedlySignedDocumentAction
         $profile = $this->config->getProfile($profileName);
         foreach ($userText as $text) {
             if ($profile->getMaximumAnnotationLength() >= 0 && strlen($text->getValue()) > $profile->getMaximumAnnotationLength()) {
-                throw new BadRequestHttpException('User text for field ' . $text->getDescription() . ' exceeds maximum length of ' . $profile->getMaximumAnnotationLength() . ' characters');
+                throw new BadRequestHttpException('User text for field '.$text->getDescription().' exceeds maximum length of '.$profile->getMaximumAnnotationLength().' characters');
             }
         }
 
